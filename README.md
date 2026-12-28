@@ -178,6 +178,8 @@ nothing is installed"），所以以后改 `index.mjs` 只要重载就生效，�
 `c`（设备 ID 的 sha256）/ `baiduid`（BAIDUID cookie），外加 banti 风控 SDK 的 `jt` / `z` / `oz`。
 SDK 令牌插件拿不到，按客户端在 SDK 无值时的行为发空串——实测可过。自 2026-12-26 起缺了这个
 请求体，无论 `dumate-version` 多新（实测 1.0.105）、是否带设备头，领取都回 `410105`。
+反过来，补上请求体后 `dumate-version` 是什么都行：2026-12-29 自动签到用本机桌面端版本 1.0.104
+（官方最新是 1.0.105）一次领满 500。
 
 Web 端不发 `dumate-version`：官方 web 客户端（模块 30706）拿不到版本就不发，而显式发一个低版本
 （如社区实现里的 `1.0.0`）正是触发 410105 的原因。`issuedToast` / `entranceText` 是静态活动文案
@@ -440,6 +442,9 @@ TTL 7 天，损坏自愈，分析窗有界 8KB）。只学习不重试：本版�
   `410105`——把 `dumate-version` 抬到最新的 1.0.105、再补 `X-Dumate-Device-Id` / `X-Dumate-Channel`
   都仍被拒，补上请求体后一次到账 +500（`totalPoints` 12200 → 12700）。字段取自桌面客户端
   `app.asar` 模块 2391，风控 SDK 令牌按客户端无值时的行为发空串。
+- **次日自动签到实测通过**：2026-12-29 00:02 插件按此形态自动领取成功，+500（12700 → 13200，
+  累计 28 天），Web 账本同步为已领；请求里的 `dumate-version` 是本机桌面端版本 1.0.104，
+  证明门槛在请求体而不在版本号。
 - **账本按 client-type 分，不是按 origin**：0.7.0 把两个 origin 当成两个独立账本、两端都发
   `desktop`，实际两端读的是同一个 desktop 账本，永远碰不到 Web 的 200。现在 PC 端一次结算
   全天 500，Web 端改为只读（client-type `web`、不发 `dumate-version`），不再 POST。
