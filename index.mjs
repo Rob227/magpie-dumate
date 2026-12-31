@@ -1406,12 +1406,17 @@ export const DuMatePlugin = async (input = {}, options = {}) => {
               : {}),
           })
           // PR#8: the soonest expiry as its own text row (Beijing time).
+          // No numeric `used` on purpose: magpie treats a window that carries
+          // `used` as a percentage window and then drops `text` when it stores
+          // the reading. Leaving `used` out and marking the row `aside` keeps
+          // it an informational row (the host normalizes it to used:0 + text
+          // + aside, like every other text window).
           if (soonest) {
             windows.push({
               name: "最近到期",
-              used: 0,
               display: `${formatBeijingDateTime(soonest.ms)} (${Math.min(Math.max(0, total - used), soonest.points).toFixed(2)} 积分)`,
               text: true,
+              aside: true,
               runsOutAt: new Date(soonest.ms).toISOString(),
             })
           }

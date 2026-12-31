@@ -33,6 +33,11 @@ try {
     ])
     // PR#8 adds an optional "最近到期" text row; it is not a balance window.
     expect(u.windows.filter((w) => w.text !== true).length === 2, "daily and total windows should be separate")
+    const exp = u.windows.find((w) => w.name === "最近到期")
+    // Host contract: an informational row must not look like a percentage
+    // window. Numeric `used` makes magpie drop `text` on store; `aside` keeps
+    // it out of routing/aggregation.
+    expect(exp && exp.text === true && exp.aside === true && !("used" in exp), "最近到期 must be a pure text aside row: " + JSON.stringify(exp))
     const d = u.windows[0]
     expect(d.name === "Daily login" && d.aside === true, "daily window must be an aside view, not a second balance")
     expect(d.display === "40.00 / 100.00 · 今日剩 60.00", "daily used/remaining: " + d.display)
